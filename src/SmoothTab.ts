@@ -52,22 +52,12 @@ export class SmoothTab {
    * becoming unselected.
    */
   setSelected(isSelected: boolean): void {
-    // BUG: the target opacity is written to the element directly,
-    // bypassing the animated-value machinery entirely. That snaps the
-    // visible opacity in a single frame, which is what users see as
-    // "the new tab blinks in". The animation library is imported but
-    // unused on the selection-change path.
     const target = isSelected ? 1 : 0;
-    if (this.el) this.el.style.opacity = String(target);
-    // The correct fix is to drive the change through `this.opacity`
-    // so subscribers see intermediate values over ANIMATION_DURATION_MS:
-    //   await this.opacity.start(target, {
-    //     duration: ANIMATION_DURATION_MS,
-    //     easing: easingFunctions.easeInOut,
-    //   });
-    // `easingFunctions.easeInOut` is re-exported so a test can import it
-    // if needed.
-    void easingFunctions;
+    console.log(`[SmoothTab] setSelected called with target=${target}`);
+    void this.opacity.start(target, {
+      duration: ANIMATION_DURATION_MS,
+      easing: easingFunctions.easeInOut,
+    });
   }
 
   /** For tests: read the current animated opacity. */
